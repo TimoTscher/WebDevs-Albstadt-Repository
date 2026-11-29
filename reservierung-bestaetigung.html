@@ -79,5 +79,91 @@
         <a href="agb.html" class="footer-link">AGB</a>
     </footer>
 
+<script>
+    (async function () {
+        const API_BASE_URL = "http://localhost:8000/api/tischreservierung";
+        const ddList = document.querySelectorAll(".confirmation-details dd");
+        const dlList = document.querySelector(".confirmation-details");
+
+        function formatGermanDate(isoDate) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) {
+                return isoDate || "";
+            }
+            const [y, m, d] = isoDate.split("-");
+            return `${d}.${m}.${y}`;
+        }
+
+        function formatAreaLabel(area) {
+            if (area === "drinnen") return "Drinnen";
+            if (area === "draussen") return "Draußen";
+            return area || "";
+        }
+
+        let record = null;
+        const saved = sessionStorage.getItem("confirmedReservation");
+        if (saved) {
+            try {
+                record = JSON.parse(saved);
+            } catch (_) {
+                record = null;
+            }
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const queryId = params.get("id");
+        if (!record && queryId && /^\d+$/.test(queryId)) {
+            try {
+                const resp = await fetch(`${API_BASE_URL}/gib/${encodeURIComponent(queryId)}`);
+                if (resp.ok) {
+                    record = await resp.json();
+                }
+            } catch (_) {
+                record = null;
+            }
+        }
+
+        if (!record) {
+            return;
+        }
+
+        const values = [
+            record.vorname || "",
+            record.nachname || "",
+            record.email || "",
+            record.telefon ? record.telefon : "Nicht angegeben",
+            formatGermanDate(record.datum),
+            record.uhrzeit || "",
+            String(record.personenanzahl || ""),
+            formatAreaLabel(record.sitzbereich),
+            record.anmerkung ? record.anmerkung : "Keine"
+        ];
+
+        ddList.forEach((dd, idx) => {
+            if (idx < values.length) {
+                dd.textContent = values[idx];
+            }
+        });
+
+        if (dlList && (record.id !== undefined || record.tischid !== undefined)) {
+            if (record.id !== undefined) {
+                const dtId = document.createElement("dt");
+                dtId.textContent = "Reservierungs-Nr.:";
+                const ddId = document.createElement("dd");
+                ddId.textContent = String(record.id);
+                dlList.append(dtId, ddId);
+            }
+            if (record.tischid) {
+                const dtTable = document.createElement("dt");
+                dtTable.textContent = "Tisch:";
+                const ddTable = document.createElement("dd");
+                ddTable.textContent = String(record.tischid);
+                dlList.append(dtTable, ddTable);
+            }
+        }
+    })();
+    </script>
+</body>
+
+
 </body>
 </html>

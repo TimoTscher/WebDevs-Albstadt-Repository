@@ -78,5 +78,103 @@
         <a href="agb.html" class="footer-link">AGB</a>
     </footer>
 
+<script>
+    (function () {
+        const API_BASE_URL = "http://localhost:8000/api/tischreservierung";
+        const rawDraft = sessionStorage.getItem("reservationDraft");
+
+        if (!rawDraft) {
+            window.location.href = "reservierung.html";
+            return;
+        }
+
+        const draft = JSON.parse(rawDraft);
+        const ddList = document.querySelectorAll(".confirmation-details dd");
+        const confirmLink = document.querySelector(".confirmation-link");
+        const container = document.querySelector(".reservation-confirmation");
+
+        function formatGermanDate(isoDate) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) {
+                return isoDate || "";
+            }
+            const [y, m, d] = isoDate.split("-");
+            return `${d}.${m}.${y}`;
+        }
+
+        function formatAreaLabel(area) {
+            if (area === "drinnen") return "Drinnen";
+            if (area === "draussen") return "Draußen";
+            return area || "";
+        }
+
+        const values = [
+            draft.vorname || "",
+            draft.nachname || "",
+            draft.email || "",
+            draft.telefon ? draft.telefon : "Nicht angegeben",
+            formatGermanDate(draft.datum),
+            draft.uhrzeit || "",
+            String(draft.personenanzahl || ""),
+            formatAreaLabel(draft.sitzbereich),
+            draft.anmerkung ? draft.anmerkung : "Keine"
+        ];
+
+        ddList.forEach((dd, idx) => {
+            if (idx < values.length) {
+                dd.textContent = values[idx];
+            }
+        });
+
+        const errorBox = document.createElement("p");
+        errorBox.className = "form-error";
+        errorBox.setAttribute("role", "alert");
+        errorBox.hidden = true;
+        if (confirmLink && confirmLink.parentElement) {
+            confirmLink.parentElement.insertAdjacentElement("beforebegin", errorBox);
+        } else if (container) {
+            container.append(errorBox);
+        }
+
+        if (confirmLink) {
+            confirmLink.addEventListener("click", async (event) => {
+                event.preventDefault();
+                errorBox.hidden = true;
+                errorBox.textContent = "";
+
+                confirmLink.setAttribute("aria-disabled", "true");
+                confirmLink.style.pointerEvents = "none";
+
+                try {
+                    const response = await fetch(API_BASE_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(draft)
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || data.fehler) {
+                        throw new Error(data.nachricht || "Reservierung konnte nicht erstellt werden.");
+                    }
+
+                    sessionStorage.removeItem("reservationDraft");
+                    sessionStorage.setItem("confirmedReservation", JSON.stringify(data));
+                    window.location.href = `reservierung-bestaetigung.html?id=${encodeURIComponent(data.id)}`;
+                } catch (err) {
+                    errorBox.textContent = err.message;
+                    errorBox.hidden = false;
+                    confirmLink.removeAttribute("aria-disabled");
+                    confirmLink.style.pointerEvents = "";
+                }
+            });
+        }
+    })();
+    </script>
+</body>
+
+
+
 </body>
 </html>
