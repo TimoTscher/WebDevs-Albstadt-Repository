@@ -30,47 +30,33 @@
 
     <main class="reservation-page">
         <div class="reservation-confirmation">
-            <div class="confirmation-icon" aria-hidden="true">✓</div>
 
-            <h1>Vielen Dank!</h1>
+            <p id="laden">Buchung wird geladen...</p>
 
-            <p>Ihre Reservierungsanfrage ist bei uns eingegangen.</p>
+            <section id="fehler" hidden>
+                <h1>Buchung nicht verfügbar</h1>
+                <p class="confirmation-error" id="fehler-text" role="alert"></p>
+                <div class="summary-actions">
+                    <button type="button" class="print-button" id="neu-laden" hidden>ERNEUT LADEN</button>
+                    <a href="reservierung.html" class="confirmation-link">NEUE RESERVIERUNG</a>
+                </div>
+            </section>
 
-            <dl class="confirmation-details">
-              <dt>Vorname:</dt>
-                <dd>Max</dd>
-                
-                <dt>Nachname:</dt>
-                <dd>Mustergast</dd>
+            <section id="erfolg" hidden>
+                <div class="confirmation-icon" aria-hidden="true">✓</div>
 
-                <dt>E-Mail:</dt>
-                <dd>max@muster.de</dd>
+                <h1>Vielen Dank!</h1>
 
-                <dt>Telefonnummer:</dt>
-                <dd>Nicht angegeben</dd>
+                <p>Ihre Reservierung ist bestätigt. Ihr Tisch ist für 2 Stunden reserviert.</p>
 
-                <dt>Datum:</dt>
-                <dd>29.10.2026</dd>
+                <dl class="confirmation-details" id="daten"></dl>
 
-                <dt>Uhrzeit:</dt>
-                <dd>18:00</dd>
+                <div class="summary-actions">
+                    <a href="index.html" class="confirmation-link">ZUR STARTSEITE</a>
+                    <button type="button" class="print-button" onclick="window.print()">DRUCKEN</button>
+                </div>
+            </section>
 
-                <dt>Personenanzahl:</dt>
-                <dd>2</dd>
-
-                <dt>Sitzbereich:</dt>
-                <dd>Drinnen</dd>
-
-                <dt>Anmerkung:</dt>
-                <dd>Bitte einen Tisch am Fenster.</dd>
-            </dl>
-
-
-            <div class="summary-actions">
-                <a href="index.html" class="confirmation-link">ZUR STARTSEITE</a>
-                <button type="button" class="print-button" onclick="window.print()">DRUCKEN</button>
-            </div>
-            
         </div>
     </main>
 
@@ -78,6 +64,9 @@
         <a href="impressum.html" class="footer-link">IMPRESSUM</a>
         <a href="agb.html" class="footer-link">AGB</a>
     </footer>
+
+    <script src="js/reservierung-gemeinsam.js"></script>
+    <script src="js/reservierung-bestaetigung.js"></script>
 
 </body>
 </html>

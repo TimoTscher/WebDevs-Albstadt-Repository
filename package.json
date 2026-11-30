@@ -1,0 +1,13 @@
+{
+  "name": "datscha-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Statischer Express-Server fuer das Datscha-Frontend",
+  "main": "frontend-server.js",
+  "scripts": {
+    "start": "node frontend-server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

@@ -66,7 +66,7 @@
     transition: background-color 0.2s ease;
 }
 
-.conformation-link:hover {
+.confirmation-link:hover {
     background-color: #1B6036;
 }
 
@@ -113,10 +113,41 @@
     outline-offset: 3px;
 }
 
+button.confirmation-link {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirmation-link:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.confirmation-error {
+    color: #9B2C2C;
+    font-size: 16px;
+    margin: 0 0 20px;
+}
+
+.confirmation-error a {
+    color: inherit;
+    font-weight: 600;
+}
+
+[hidden] {
+    display: none !important;
+}
+
 @media print {
     .site-header,
     .site-footer,
     .summary-actions {
         display: none;
+    }
+
+    .reservation-confirmation {
+        border: 0;
     }
 }

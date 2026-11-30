@@ -30,45 +30,31 @@
 
     <main class="reservation-page">
         <div class="reservation-confirmation">
-        
+
             <h1>Bitte prüfen Sie Ihre Angaben:</h1>
 
-            <p>Sind Ihre Angaben korrekt?</p>
+            <section id="kein-entwurf" hidden>
+                <p>Es liegt keine Reservierung zur Prüfung vor.</p>
+                <div class="summary-actions">
+                    <a href="reservierung.html" class="confirmation-link">ZUM RESERVIERUNGSFORMULAR</a>
+                </div>
+            </section>
 
-            <dl class="confirmation-details">
-                <dt>Vorname:</dt>
-                <dd>Max</dd>
-                
-                <dt>Nachname:</dt>
-                <dd>Mustergast</dd>
+            <section id="pruefung" hidden>
+                <p>Sind Ihre Angaben korrekt? Ein Besuch dauert 2 Stunden. Verbindlich wird die Reservierung erst nach dem Bestätigen.</p>
 
-                <dt>E-Mail:</dt>
-                <dd>max@muster.de</dd>
+                <p class="confirmation-error" id="meldung" role="alert" hidden></p>
+                <p class="confirmation-error" id="zeitwahl-link" hidden>
+                    <a href="reservierung.html">Zurück zur Zeitwahl</a>
+                </p>
 
-                <dt>Telefonnummer:</dt>
-                <dd>Nicht angegeben</dd>
+                <dl class="confirmation-details" id="daten"></dl>
 
-                <dt>Datum:</dt>
-                <dd>29.10.2026</dd>
-
-                <dt>Uhrzeit:</dt>
-                <dd>18:00</dd>
-
-                <dt>Personenanzahl:</dt>
-                <dd>2</dd>
-
-                <dt>Sitzbereich:</dt>
-                <dd>Drinnen</dd>
-
-                <dt>Anmerkung:</dt>
-                <dd>Bitte einen Tisch am Fenster.</dd>
-
-            </dl>
-
-            <div class="summary-actions">
-                <a href="reservierung.html" class="edit-link">ANGABEN BEARBEITEN</a>
-                <a href="reservierung-bestaetigung.html" class="confirmation-link">BESTÄTIGEN</a>
-            </div>
+                <div class="summary-actions">
+                    <a href="reservierung.html" class="edit-link">ANGABEN BEARBEITEN</a>
+                    <button type="button" class="confirmation-link" id="bestaetigen">BESTÄTIGEN</button>
+                </div>
+            </section>
 
         </div>
     </main>
@@ -77,6 +63,9 @@
         <a href="impressum.html" class="footer-link">IMPRESSUM</a>
         <a href="agb.html" class="footer-link">AGB</a>
     </footer>
+
+    <script src="js/reservierung-gemeinsam.js"></script>
+    <script src="js/reservierung-pruefen.js"></script>
 
 </body>
 </html>
