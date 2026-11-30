@@ -30,7 +30,11 @@ class TischreservierungDao {
         `;
         const row = this._conn.prepare(sql).get(id);
         if (helper.isUndefined(row)) {
-            throw new Error('Keine Tischreservierung mit id=' + id + ' gefunden');
+            const error = new Error(
+                'Keine Tischreservierung mit id=' + id + ' gefunden'
+            );
+            error.statusCode = 404;
+            throw error;
         }
         return row;
     }

@@ -91,7 +91,7 @@ function isSlotInPastOrStarted(datum, startHour) {
     if (datum > now.datum) {
         return false;
     }
-    // Для сегодняшнего дня: например, в 14:20 слот 14:00 уже начался/прошёл, ближайший доступный — 15:00
+
     return startHour <= now.hour;
 }
 
@@ -100,7 +100,7 @@ function isValidEmail(email) {
         return false;
     }
     const trimmed = email.trim();
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(trimmed);
 }
 
 serviceRouter.get('/tischreservierung/gib/:id', (request, response) => {
@@ -117,10 +117,18 @@ serviceRouter.get('/tischreservierung/gib/:id', (request, response) => {
     try {
         const record = dao.loadById(Number(rawId));
         response.status(200).json(record);
-    } catch (ex) {
-        response.status(404).json({
+   } catch (ex) {
+        const status = ex.statusCode === 404 ? 404 : 500;
+
+        if (status === 500) {
+            console.error('Fehler beim Laden der Reservierung:', ex);
+        }
+
+        response.status(status).json({
             fehler: true,
-            nachricht: ex.message
+            nachricht: status === 404
+                ? ex.message
+                : 'Reservierung konnte nicht geladen werden'
         });
     }
 });

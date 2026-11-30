@@ -10,6 +10,7 @@ const formError = document.querySelector(".form-error");
 const earlierTimeButton = document.querySelector(".time-arrow.up");
 const laterTimeButton = document.querySelector(".time-arrow.down");
 const guestCountSelect = document.querySelector("#guest-count");
+const submitButton = document.querySelector(".btn-submit");
 
 const dateFormatter = new Intl.DateTimeFormat("de-DE", {
     timeZone: "Europe/Berlin",
@@ -39,6 +40,7 @@ let selectedArea = document.querySelector('input[name="seating"]:checked').value
 let selectedTime = null;
 let currentSlots = [];
 let availabilityRequestId = 0;
+let isLoadingAvailability = false;
 
 function formatDateForApi(dateValue) {
     return new Date(dateValue).toISOString().slice(0, 10);
@@ -193,13 +195,21 @@ async function updateAvailability(preferredTime = null) {
     currentSlots = [];
     timeSlots.scrollTop = 0;
 
+    renderTimeSlots([]);
+
     if (selectedDate === null) {
         renderTimeSlots([]);
         return;
     }
 
+
+
     const requestId = ++availabilityRequestId;
     const guests = getSelectedGuests();
+
+    isLoadingAvailability = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "WIRD GELADEN...";
 
     try {
         const slots = await fetchAvailabilityFromApi(selectedDate, selectedArea, guests);
@@ -220,8 +230,16 @@ async function updateAvailability(preferredTime = null) {
         if (requestId !== availabilityRequestId) {
             return;
         }
+        selectedTime = null;
+        currentSlots = [];
         renderTimeSlots([]);
         showFormError(err.message);
+    }finally {
+        if (requestId === availabilityRequestId) {
+            isLoadingAvailability = false;
+            submitButton.disabled = false;
+            submitButton.textContent = "WEITER";
+        }
     }
 }
 
@@ -270,6 +288,9 @@ if (guestCountSelect) {
 
 reservationForm.addEventListener("submit", async event => {
     event.preventDefault();
+     if (isLoadingAvailability) {
+    return;
+    }
     clearFormError();
 
     if (selectedDate === null) {

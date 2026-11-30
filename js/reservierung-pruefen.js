@@ -68,9 +68,13 @@ async function senden() {
             body: JSON.stringify(baueAnfrage())
         });
     } catch (err) {
-        zeigeFehler("Keine Verbindung zum Server. Es wurde keine Bestätigung empfangen. Ihre Angaben sind noch vorhanden, bitte versuchen Sie es erneut.", false);
+        zeigeMeldung(
+            meldung,
+            "Es wurde keine Bestätigung empfangen. Ob die Reservierung gespeichert wurde, ist unklar. Bitte senden Sie sie nicht erneut ab und kontaktieren Sie uns."
+        );
+        bestaetigen.textContent = "STATUS UNKLAR";
         return;
-    }
+    }   
 
     let body = null;
     try {
@@ -92,7 +96,11 @@ async function senden() {
     } else if (antwort.status === 400) {
         zeigeFehler(serverText || "Die Angaben sind ungültig. Bitte korrigieren Sie sie.", false);
     } else {
-        zeigeFehler("Auf dem Server ist ein Fehler aufgetreten. Ihre Angaben sind noch vorhanden, bitte versuchen Sie es erneut.", false);
+        zeigeMeldung(
+            meldung,
+            "Die Reservierung konnte nicht bestätigt werden. Ihr Buchungsstatus ist unklar. Bitte senden Sie die Anfrage nicht erneut ab und kontaktieren Sie uns."
+        );
+        bestaetigen.textContent = "STATUS UNKLAR";
     }
 }
 
