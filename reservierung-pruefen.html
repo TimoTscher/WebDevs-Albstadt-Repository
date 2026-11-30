@@ -30,45 +30,31 @@
 
     <main class="reservation-page">
         <div class="reservation-confirmation">
-        
+
             <h1>Bitte prüfen Sie Ihre Angaben:</h1>
 
-            <p>Sind Ihre Angaben korrekt?</p>
+            <section id="kein-entwurf" hidden>
+                <p>Es liegt keine Reservierung zur Prüfung vor.</p>
+                <div class="summary-actions">
+                    <a href="reservierung.html" class="confirmation-link">ZUM RESERVIERUNGSFORMULAR</a>
+                </div>
+            </section>
 
-            <dl class="confirmation-details">
-                <dt>Vorname:</dt>
-                <dd>Max</dd>
-                
-                <dt>Nachname:</dt>
-                <dd>Mustergast</dd>
+            <section id="pruefung" hidden>
+                <p>Sind Ihre Angaben korrekt? Ein Besuch dauert 2 Stunden. Verbindlich wird die Reservierung erst nach dem Bestätigen.</p>
 
-                <dt>E-Mail:</dt>
-                <dd>max@muster.de</dd>
+                <p class="confirmation-error" id="meldung" role="alert" hidden></p>
+                <p class="confirmation-error" id="zeitwahl-link" hidden>
+                    <a href="reservierung.html">Zurück zur Zeitwahl</a>
+                </p>
 
-                <dt>Telefonnummer:</dt>
-                <dd>Nicht angegeben</dd>
+                <dl class="confirmation-details" id="daten"></dl>
 
-                <dt>Datum:</dt>
-                <dd>29.10.2026</dd>
-
-                <dt>Uhrzeit:</dt>
-                <dd>18:00</dd>
-
-                <dt>Personenanzahl:</dt>
-                <dd>2</dd>
-
-                <dt>Sitzbereich:</dt>
-                <dd>Drinnen</dd>
-
-                <dt>Anmerkung:</dt>
-                <dd>Bitte einen Tisch am Fenster.</dd>
-
-            </dl>
-
-            <div class="summary-actions">
-                <a href="reservierung.html" class="edit-link">ANGABEN BEARBEITEN</a>
-                <a href="reservierung-bestaetigung.html" class="confirmation-link">BESTÄTIGEN</a>
-            </div>
+                <div class="summary-actions">
+                    <a href="reservierung.html" class="edit-link">ANGABEN BEARBEITEN</a>
+                    <button type="button" class="confirmation-link" id="bestaetigen">BESTÄTIGEN</button>
+                </div>
+            </section>
 
         </div>
     </main>
@@ -78,103 +64,8 @@
         <a href="agb.html" class="footer-link">AGB</a>
     </footer>
 
-<script>
-    (function () {
-        const API_BASE_URL = "http://localhost:8000/api/tischreservierung";
-        const rawDraft = sessionStorage.getItem("reservationDraft");
-
-        if (!rawDraft) {
-            window.location.href = "reservierung.html";
-            return;
-        }
-
-        const draft = JSON.parse(rawDraft);
-        const ddList = document.querySelectorAll(".confirmation-details dd");
-        const confirmLink = document.querySelector(".confirmation-link");
-        const container = document.querySelector(".reservation-confirmation");
-
-        function formatGermanDate(isoDate) {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) {
-                return isoDate || "";
-            }
-            const [y, m, d] = isoDate.split("-");
-            return `${d}.${m}.${y}`;
-        }
-
-        function formatAreaLabel(area) {
-            if (area === "drinnen") return "Drinnen";
-            if (area === "draussen") return "Draußen";
-            return area || "";
-        }
-
-        const values = [
-            draft.vorname || "",
-            draft.nachname || "",
-            draft.email || "",
-            draft.telefon ? draft.telefon : "Nicht angegeben",
-            formatGermanDate(draft.datum),
-            draft.uhrzeit || "",
-            String(draft.personenanzahl || ""),
-            formatAreaLabel(draft.sitzbereich),
-            draft.anmerkung ? draft.anmerkung : "Keine"
-        ];
-
-        ddList.forEach((dd, idx) => {
-            if (idx < values.length) {
-                dd.textContent = values[idx];
-            }
-        });
-
-        const errorBox = document.createElement("p");
-        errorBox.className = "form-error";
-        errorBox.setAttribute("role", "alert");
-        errorBox.hidden = true;
-        if (confirmLink && confirmLink.parentElement) {
-            confirmLink.parentElement.insertAdjacentElement("beforebegin", errorBox);
-        } else if (container) {
-            container.append(errorBox);
-        }
-
-        if (confirmLink) {
-            confirmLink.addEventListener("click", async (event) => {
-                event.preventDefault();
-                errorBox.hidden = true;
-                errorBox.textContent = "";
-
-                confirmLink.setAttribute("aria-disabled", "true");
-                confirmLink.style.pointerEvents = "none";
-
-                try {
-                    const response = await fetch(API_BASE_URL, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify(draft)
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok || data.fehler) {
-                        throw new Error(data.nachricht || "Reservierung konnte nicht erstellt werden.");
-                    }
-
-                    sessionStorage.removeItem("reservationDraft");
-                    sessionStorage.setItem("confirmedReservation", JSON.stringify(data));
-                    window.location.href = `reservierung-bestaetigung.html?id=${encodeURIComponent(data.id)}`;
-                } catch (err) {
-                    errorBox.textContent = err.message;
-                    errorBox.hidden = false;
-                    confirmLink.removeAttribute("aria-disabled");
-                    confirmLink.style.pointerEvents = "";
-                }
-            });
-        }
-    })();
-    </script>
-</body>
-
-
+    <script src="js/reservierung-gemeinsam.js"></script>
+    <script src="js/reservierung-pruefen.js"></script>
 
 </body>
 </html>
