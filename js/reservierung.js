@@ -35,7 +35,7 @@ const todayDate = Date.UTC(todayYear, todayMonth, todayDay);
 
 let displayedYear = todayYear;
 let displayedMonth = todayMonth;
-let selectedDate = null;
+let selectedDate = todayDate;
 let selectedArea = document.querySelector('input[name="seating"]:checked').value;
 let selectedTime = null;
 let currentSlots = [];
@@ -396,4 +396,8 @@ if (savedDraft !== null) {
             showFormError("Bitte wählen Sie ein neues Datum und eine Uhrzeit.");
         }
     }
+}
+
+if (selectedDate === todayDate && currentSlots.length === 0 && !isLoadingAvailability) {
+    updateAvailability();
 }
